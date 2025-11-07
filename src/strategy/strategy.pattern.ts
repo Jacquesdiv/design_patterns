@@ -1,19 +1,11 @@
 /**
- * Strategy Pattern
- *
- * The Strategy Pattern is a behavioral design pattern that allows you to define a family of algorithms, encapsulate each one, and make them interchangeable.
- * It lets the algorithm vary independently from clients that use it.
- *
- * Example:
- * - Payment strategies (card, bank transfer, etc.)
- * - Sorting algorithms (bubble sort, quick sort, etc.)
- * - Logging strategies (console, file, etc.)
+ * Strategy Pattern Example
  */
 
 /**
  * Payment Strategy
  *
- * This interface is used to define the contract for payment strategies.
+ * This interface is used as the strategy interface. It defines the contract for payment strategies.
  */
 interface PaymentStrategy {
   pay(amountCents: number): Promise<void>;
@@ -22,57 +14,67 @@ interface PaymentStrategy {
 /**
  * Card Strategy
  *
- * This strategy is used to pay with a card.
- * It requires a token to be passed in the constructor.
+ * This a concrete implementation of the PaymentStrategy interface. It is used to pay with a card.
  */
 class CardStrategy implements PaymentStrategy {
-  constructor(private token: string) {}
-
   async pay(amountCents: number) {
-    console.log(`Card charged ${amountCents} using token ${this.token}`);
+    console.log(`Card charged ${amountCents}`);
   }
 }
 
 /**
  * Bank Transfer Strategy
  *
- * This strategy is used to pay with a bank transfer.
- * It requires an IBAN to be passed in the constructor.
+ * This a concrete implementation of the PaymentStrategy interface. It is used to pay with a bank transfer.
  */
-
 class BankTransferStrategy implements PaymentStrategy {
-  constructor(private iban: string) {}
-
   async pay(amountCents: number) {
-    console.log(`Initiated bank transfer of ${amountCents} to ${this.iban}`);
+    console.log(`Initiated bank transfer of ${amountCents}`);
   }
+}
+
+enum PaymentMethod {
+  CARD = 'card',
+  BANK_TRANSFER = 'bank_transfer',
+}
+
+interface PaymentInput {
+  amountCents: number;
+  paymentMethod: PaymentMethod;
 }
 
 /**
  * Checkout
  *
- * This class is used to checkout a product.
- * It requires a strategy to be passed in the constructor.
+ * This class is used as the context for the strategy pattern.
  */
 class Checkout {
-  constructor(private strategy: PaymentStrategy) {}
-
-  setStrategy(strategy: PaymentStrategy) {
-    this.strategy = strategy;
+  private getPaymentStrategy(input: PaymentInput): PaymentStrategy {
+    switch (input.paymentMethod) {
+      case PaymentMethod.CARD:
+        return new CardStrategy();
+      case PaymentMethod.BANK_TRANSFER:
+        return new BankTransferStrategy();
+      default:
+        throw new Error('Invalid payment method');
+    }
   }
 
-  async pay(amountCents: number) {
-    await this.strategy.pay(amountCents);
+  async pay(input: PaymentInput) {
+    await this.getPaymentStrategy(input).pay(input.amountCents);
   }
 }
 
 async function runStrategyPattern() {
+  const checkout = new Checkout();
+
   // Use card strategy
-  const checkout = new Checkout(new CardStrategy('tok_123'));
-  await checkout.pay(4999);
+  await checkout.pay({ amountCents: 4999, paymentMethod: PaymentMethod.CARD });
   // Use bank transfer strategy
-  checkout.setStrategy(new BankTransferStrategy('DE89 3704 0044 0532 0130 00'));
-  await checkout.pay(1299);
+  await checkout.pay({
+    amountCents: 1299,
+    paymentMethod: PaymentMethod.BANK_TRANSFER,
+  });
 }
 
 runStrategyPattern();

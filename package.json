@@ -1,10 +1,10 @@
 {
   "name": "design_patterns",
   "version": "1.0.0",
-  "main": "dist/index.js",
+  "main": "dist/observer/observer.pattern.js",
   "scripts": {
-    "start": "tsc && node dist/index.js",
     "strategy": "tsc && node dist/strategy/strategy.pattern.js",
+    "observer": "tsc && node dist/observer/observer.pattern.js",
     "build": "tsc"
   },
   "keywords": [],
@@ -15,5 +15,8 @@
     "@types/node": "^24.10.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "crypto": "^1.0.1"
   }
 }
