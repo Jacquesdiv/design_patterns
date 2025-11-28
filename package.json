@@ -5,6 +5,7 @@
   "scripts": {
     "strategy": "tsc && node dist/strategy/strategy.pattern.js",
     "observer": "tsc && node dist/observer/observer.pattern.js",
+    "simple-factory": "tsc && node dist/factory/simple-factory.pattern.js",
     "build": "tsc"
   },
   "keywords": [],
